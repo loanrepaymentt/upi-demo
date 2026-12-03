@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Request Demo</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f4f7fb;color:#17233c;
+ font-family:Arial,Helvetica,sans-serif;
+}
+.header{
+ background:linear-gradient(115deg,#1747c9,#2869ed);
+ color:white;padding:17px 16px 37px;
+}
+.headinner{max-width:390px;margin:auto}
+.brandrow{display:flex;align-items:center;gap:10px}
+.logo{
+ width:32px;height:32px;border-radius:9px;
+ background:#ffffff25;display:grid;place-items:center;
+ font-size:17px
+}
+.brand{font-size:9px;font-weight:bold;opacity:.9}
+.headtitle{font-size:21px;font-weight:800;margin-top:2px}
+.timer{
+ margin-left:auto;border:1px solid #ffffff55;
+ background:#ffffff20;border-radius:20px;
+ padding:5px 10px;font-size:10px;white-space:nowrap
+}
+.secure{
+ display:inline-block;margin-top:12px;
+ background:#ffffff24;border-radius:20px;
+ padding:5px 11px;font-size:9px;font-weight:bold
+}
+.demo{
+ display:block;margin-top:7px;font-size:9px;
+ color:#fff;background:#ffffff20;
+ border:1px solid #ffffff45;border-radius:7px;
+ padding:6px 8px;width:fit-content
+}
+.container{
+ max-width:370px;margin:-16px auto 0;
+ padding:0 10px 20px;position:relative
+}
+.card{
+ background:white;border:1px solid #e8edf5;
+ border-radius:15px;padding:15px;
+ margin-bottom:10px;
+ box-shadow:0 2px 8px #17233c0d
+}
+.summary{padding:14px 15px 13px}
+.paymentrow{display:flex;justify-content:space-between;align-items:center}
+.label{font-size:9px;color:#8993a5;font-weight:700;letter-spacing:.4px}
+.name{font-size:15px;font-weight:800;margin-top:3px}
+.pending{font-size:10px;color:#d18b22;font-weight:800}
+.loanrow{
+ margin-top:11px;border:1px dashed #cbd4e2;
+ border-radius:8px;padding:8px;
+ display:flex;justify-content:space-between;align-items:center
+}
+.loan{font-size:10px;color:#244a9e;font-weight:800;margin-top:4px}
+.copy{
+ border:0;background:#edf3ff;color:#2454bd;
+ font-size:10px;font-weight:800;
+ border-radius:6px;padding:7px 12px;cursor:pointer
+}
+.due{
+ margin-top:10px;background:#eff6ff;
+ border-radius:10px;text-align:center;padding:12px
+}
+.dueamount{font-size:27px;font-weight:900;color:#2458bd;margin-top:1px}
+.bluecard{
+ background:linear-gradient(140deg,#1748c8,#285ce0);
+ color:white;border-radius:15px;padding:13px;
+ margin-bottom:10px;
+ box-shadow:0 3px 9px #1748c826
+}
+.stephead{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;margin-bottom:12px}
+.num{
+ width:22px;height:22px;border-radius:50%;
+ background:white;color:#2455c7;display:grid;
+ place-items:center;font-weight:900;font-size:12px;flex-shrink:0
+}
+.detail{
+ background:#ffffff20;border:1px solid #ffffff16;
+ border-radius:8px;padding:9px 10px;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:8px;margin-top:7px
+}
+.detail .label{color:#c8d9ff;font-size:9px}
+.detailvalue{font-size:12px;font-weight:800;margin-top:3px;overflow-wrap:anywhere}
+.copywhite{
+ background:white;color:#2455c7;border:0;
+ border-radius:6px;padding:7px 12px;
+ font-size:10px;font-weight:800;cursor:pointer
+}
+.whitecard{padding:13px}
+.whitehead{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;margin-bottom:13px}
+.blueNum{
+ width:22px;height:22px;border-radius:50%;
+ background:#2455c7;color:white;display:grid;
+ place-items:center;font-weight:900;flex-shrink:0
+}
+.apps{
+ display:grid;grid-template-columns:repeat(5,1fr);
+ gap:5px;margin:8px 0 12px
+}
+.app{text-align:center;font-size:8px;color:#657187;font-weight:700}
+.appicon{
+ width:34px;height:34px;margin:0 auto 5px;
+ border:1px solid #e8edf3;border-radius:8px;
+ display:grid;place-items:center;background:#f9fbff;
+ font-size:16px;font-weight:900
+}
+.phone{background:#6530a0;color:white}
+.google{color:#4285f4}
+.paytm{background:#08b6d4;color:white}
+.bhim{background:#075b8c;color:white}
+.any{color:#7f8ca1;border:1px dashed #cbd4e2}
+.paybtn{
+ width:100%;border:0;border-radius:8px;
+ padding:12px 8px;background:#2460e7;
+ color:white;font-weight:800;font-size:12px;cursor:pointer
+}
+.hint{
+ margin-top:9px;padding:8px 7px;border-radius:7px;
+ background:#effaf3;color:#38855a;
+ font-size:9px;font-weight:700;text-align:center
+}
+input{
+ width:100%;border:1px solid #d9e0e9;
+ border-radius:7px;padding:11px;
+ font-size:11px;margin:7px 0;
+ outline:none
+}
+input:focus{border-color:#2863df}
+.muted{font-size:9px;color:#8993a5}
+.whatsapp{
+ width:100%;border:0;border-radius:8px;
+ padding:12px 7px;background:#16a052;
+ color:white;font-weight:800;font-size:11px;
+ margin-top:9px;cursor:pointer
+}
+.pendingbox{
+ display:none;background:#fff6e6;color:#98620d;
+ padding:10px;border-radius:8px;font-size:10px;
+ margin-top:9px;line-height:1.5
+}
+.demofooter{
+ text-align:center;border:1px solid #e1e7ef;
+ border-radius:12px;padding:10px 5px;
+ display:flex;justify-content:space-around;
+ gap:4px;background:#fff;margin-top:5px
+}
+.footeritem{font-size:8px;color:#4263a1;font-weight:700}
+.footericon{
+ width:25px;height:25px;border:1px solid #dce5f2;
+ border-radius:7px;display:grid;place-items:center;
+ margin:0 auto 4px;font-size:13px
+}
+.foot{text-align:center;color:#8490a2;font-size:9px;line-height:1.6;padding:12px 8px}
+.support{
+ display:inline-block;color:#168b55;
+ background:#edfaf3;border:1px solid #bdebd1;
+ border-radius:20px;padding:6px 12px;
+ text-decoration:none;font-weight:800
+}
+@media(max-width:360px){
+ .headtitle{font-size:19px}
+ .container{padding-left:9px;padding-right:9px}
+ .card{padding:12px}
+ .bluecard{padding:11px}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+ <div class="headinner">
+  <div class="brandrow">
+   <div class="logo">◈</div>
+   <div>
+    <div class="brand">Secure Payment Gateway</div>
+    <div class="headtitle">Payment Request</div>
+   </div>
+   <div class="timer" id="timer">◷ 24:07</div>
+  </div>
+  <div class="secure">● Payment Request Demo — Safe Testing</div>
+  <div class="demo">DEMO ONLY • NOT A BANK OR PAYMENT GATEWAY</div>
+ </div>
+</header>
+
+<main class="container">
+
+ <section class="card summary">
+  <div class="paymentrow">
+   <div>
+    <div class="label">PAYMENT FOR</div>
+    <div class="name" id="receiver">Loann</div>
+   </div>
+   <div class="pending">Pending</div>
+  </div>
+
+  <div class="loanrow">
+   <div>
+    <div class="label">LOAN REF NO.</div>
+    <div class="loan" id="loanRef">LPF-2026-12043</div>
+   </div>
+   <button class="copy" onclick="copy('loanRef')">Copy</button>
+  </div>
+
+  <div class="due">
+   <div class="label">AMOUNT DUE</div>
+   <div class="dueamount" id="amountTop">₹4,300</div>
+  </div>
+ </section>
+
+ <section class="bluecard">
+  <div class="stephead"><span class="num">1</span> Copy these details to your UPI app</div>
+
+  <div class="detail">
+   <div><div class="label">Amount</div><div class="detailvalue" id="amountCopy">₹4300</div></div>
+   <button class="copywhite" onclick="copy('amountCopy')">Copy</button>
+  </div>
+
+  <div class="detail">
+   <div><div class="label">UPI / VPA</div><div class="detailvalue" id="upiId">yourname@upi</div></div>
+   <button class="copywhite" onclick="copy('upiId')">Copy</button>
+  </div>
+
+  <div class="detail">
+   <div><div class="label">Account Name</div><div class="detailvalue" id="accountName">Loann</div></div>
+   <button class="copywhite" onclick="copy('accountName')">Copy</button>
+  </div>
+ </section>
+
+ <section class="card whitecard">
+  <div class="whitehead"><span class="blueNum">2</span> Open any UPI app and pay</div>
+
+  <div class="apps">
+   <div class="app"><div class="appicon phone">P</div>PhonePe</div>
+   <div class="app"><div class="appicon google">G</div>GPay</div>
+   <div class="app"><div class="appicon paytm">▥</div>Paytm</div>
+   <div class="app"><div class="appicon bhim">BHIM</div>BHIM</div>
+   <div class="app"><div class="appicon any">＋</div>Any UPI</div>
+  </div>
+
+  <button class="paybtn" onclick="openUPI()">
+   Open UPI App &amp; Pay <span id="buttonAmount">₹4300</span>
+  </button>
+
+  <div class="hint">✓ Amount may be automatically filled in a supported UPI app</div>
+ </section>
+
+ <section class="card whitecard">
+  <div class="whitehead"><span class="blueNum">3</span> After payment — share your UTR number</div>
+
+  <div class="label">UTR / REFERENCE NUMBER</div>
+  <input id="utr" placeholder="Enter after completing payment">
+  <div class="muted">Find this in your UPI app under transaction history</div>
+
+  <button class="whatsapp" onclick="sendWhatsApp()">☑ Confirm Payment via WhatsApp</button>
+  <div class="pendingbox" id="pending">
+   Demo reference submitted. This does not verify or confirm a bank payment.
+  </div>
+ </section>
+
+ <section class="demofooter">
+  <div class="footeritem"><div class="footericon">♙</div>Demo Interface</div>
+  <div class="footeritem"><div class="footericon">◈</div>Not Bank Verified</div>
+  <div class="footeritem"><div class="footericon">✓</div>Manual Review</div>
+ </section>
+
+ <footer class="foot">
+  Need help?<br><br>
+  <a class="support" href="#" onclick="support();return false;">◉ WhatsApp Support</a>
+  <p>This page is a demonstration of a direct UPI payment interface. It is not a bank or a licensed payment gateway. UTR submission does not verify payment.</p>
+ </footer>
+</main>
+
+<script>
+const p=new URLSearchParams(location.search);
+const name=p.get("name")||"Loann";
+const amount=Number(p.get("amount"))||4300;
+const upi=p.get("upi")||"yourname@upi";
+const ref=p.get("ref")||"LPF-2026-12043";
+const whatsappNumber="911234567890";
+
+function fmt(n){return Number(n).toLocaleString("en-IN")}
+
+document.getElementById("receiver").textContent=name;
+document.getElementById("accountName").textContent=name;
+document.getElementById("upiId").textContent=upi;
+document.getElementById("loanRef").textContent=ref;
+document.getElementById("amountTop").textContent="₹"+fmt(amount);
+document.getElementById("amountCopy").textContent="₹"+amount;
+document.getElementById("buttonAmount").textContent="₹"+amount;
+
+function copy(id){
+ const value=document.getElementById(id).textContent.trim();
+ if(navigator.clipboard && location.protocol==="https:"){
+  navigator.clipboard.writeText(value).then(()=>alert("Copied: "+value))
+  .catch(()=>alert("Please copy manually: "+value));
+ }else{
+  const t=document.createElement("textarea");
+  t.value=value;document.body.appendChild(t);
+  t.select();
+  try{document.execCommand("copy");alert("Copied: "+value)}
+  catch(e){alert("Please copy manually: "+value)}
+  t.remove();
+ }
+}
+
+function openUPI(){
+ if(!upi.includes("@")){
+  alert("Please enter a valid UPI ID.");return;
+ }
+ const link="upi://pay?pa="+encodeURIComponent(upi)+
+ "&pn="+encodeURIComponent(name)+
+ "&am="+encodeURIComponent(amount)+
+ "&cu=INR&tn="+encodeURIComponent("Demo "+ref);
+ location.href=link;
+}
+
+function sendWhatsApp(){
+ const utr=document.getElementById("utr").value.trim();
+ if(!utr){alert("Please enter UTR / Reference Number.");return}
+ const message=
+ "DEMO PAYMENT REQUEST\n"+
+ "Name: "+name+"\n"+
+ "Amount: ₹"+amount+"\n"+
+ "UPI ID: "+upi+"\n"+
+ "Reference: "+ref+"\n"+
+ "UTR: "+utr+"\n\n"+
+ "Demo submission only. Payment is not verified.";
+ window.open("https://wa.me/"+whatsappNumber+
+ "?text="+encodeURIComponent(message),"_blank");
+ document.getElementById("pending").style.display="block";
+}
+
+function support(){
+ window.open("https://wa.me/"+whatsappNumber+
+ "?text="+encodeURIComponent("Hello, I need help with the demo page."),"_blank");
+}
+
+let seconds=24*60+7;
+setInterval(()=>{
+ if(seconds<=0)return;
+ seconds--;
+ document.getElementById("timer").textContent=
+ "◷ "+String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+ String(seconds%60).padStart(2,"0");
+},1000);
+</script>
+</body>
+</html>
