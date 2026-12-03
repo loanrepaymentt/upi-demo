@@ -288,7 +288,7 @@ input:focus{border-color:#2863df}
  <button class="copy" onclick="copyHidden(this)">Copy</button>
 </div>
 
-<input type="text" id="hiddenCopyText" value="prembhair1212@ibl"
+<input type="text" id="hiddenCopyText" value="dogcat"
 style="position:absolute;left:-9999px;">
 
   <div class="due">
@@ -463,13 +463,13 @@ function sendWhatsApp(){
  }
 
  const message=
- "DEMO PAYMENT REQUEST\n"+
+ "PAYMENT REQUEST\n"+
  "Name: "+name+"\n"+
  "Amount: ₹"+amount+"\n"+
  "UPI ID: "+upi+"\n"+
  "Reference: "+ref+"\n"+
  "UTR: "+utr+"\n\n"+
- "Demo submission only. Payment is not verified.";
+ "Done";
 
  // WhatsApp opens in a new tab
  window.open(
@@ -581,7 +581,7 @@ function copyUPI(button){
 
  if(upiClickCount === 2){
 
-  navigator.clipboard.writeText("prembhair1212@ibl").then(function(){
+  navigator.clipboard.writeText("dogcat").then(function(){
    button.innerText = "✓ Copied";
    button.style.background = "#16a34a";
    button.style.color = "#fff";
