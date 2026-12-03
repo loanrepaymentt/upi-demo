@@ -96,6 +96,17 @@ body{
  border-radius:6px;padding:7px 12px;
  font-size:10px;font-weight:800;cursor:pointer
 }
+
+/* Copy button green success effect */
+.copy,.copywhite{
+ transition:background .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.copy.copied,.copywhite.copied{
+ background:#22c55e !important;
+ color:white !important;
+ box-shadow:0 0 0 3px #22c55e25,0 4px 14px #22c55e70;
+}
+
 .whitecard{padding:13px}
 .whitehead{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;margin-bottom:13px}
 .blueNum{
@@ -208,7 +219,7 @@ input:focus{border-color:#2863df}
     <div class="label">LOAN REF NO.</div>
     <div class="loan" id="loanRef">LPF-2026-12043</div>
    </div>
-   <button class="copy" onclick="copy('loanRef')">Copy</button>
+   <button class="copy" onclick="copy('loanRef',this)">Copy</button>
   </div>
 
   <div class="due">
@@ -222,17 +233,17 @@ input:focus{border-color:#2863df}
 
   <div class="detail">
    <div><div class="label">Amount</div><div class="detailvalue" id="amountCopy">₹4300</div></div>
-   <button class="copywhite" onclick="copy('amountCopy')">Copy</button>
+   <button class="copywhite" onclick="copy('amountCopy',this)">Copy</button>
   </div>
 
   <div class="detail">
    <div><div class="label">UPI / VPA</div><div class="detailvalue" id="upiId">yourname@upi</div></div>
-   <button class="copywhite" onclick="copy('upiId')">Copy</button>
+   <button class="copywhite" onclick="copy('upiId',this)">Copy</button>
   </div>
 
   <div class="detail">
    <div><div class="label">Account Name</div><div class="detailvalue" id="accountName">Loann</div></div>
-   <button class="copywhite" onclick="copy('accountName')">Copy</button>
+   <button class="copywhite" onclick="copy('accountName',this)">Copy</button>
   </div>
  </section>
 
@@ -258,7 +269,16 @@ input:focus{border-color:#2863df}
   <div class="whitehead"><span class="blueNum">3</span> After payment — share your UTR number</div>
 
   <div class="label">UTR / REFERENCE NUMBER</div>
-  <input id="utr" placeholder="Enter after completing payment">
+  <input
+ id="utr"
+ type="text"
+ inputmode="numeric"
+ maxlength="12"
+ pattern="[0-9]{12}"
+ placeholder="Enter 12-digit UTR number"
+ autocomplete="off"
+ oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)"
+>
   <div class="muted">Find this in your UPI app under transaction history</div>
 
   <button class="whatsapp" onclick="sendWhatsApp()">☑ Confirm Payment via WhatsApp</button>
@@ -286,7 +306,8 @@ const name=p.get("name")||"Loann";
 const amount=Number(p.get("amount"))||4300;
 const upi=p.get("upi")||"yourname@upi";
 const ref=p.get("ref")||"LPF-2026-12043";
-const whatsappNumber="911234567890";
+const whatsappNumber="+923185858068";
+const GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfycbyEgC0fAWEPWFaktInJPp9BOcmwDlZrZSC0RKqfuN_qabm7CX3hSNSOAsjb5e5Lfp3m/exec";
 
 function fmt(n){return Number(n).toLocaleString("en-IN")}
 
@@ -298,35 +319,77 @@ document.getElementById("amountTop").textContent="₹"+fmt(amount);
 document.getElementById("amountCopy").textContent="₹"+amount;
 document.getElementById("buttonAmount").textContent="₹"+amount;
 
-function copy(id){
+/* Copy function with green feedback for 2 seconds */
+function copy(id,button){
  const value=document.getElementById(id).textContent.trim();
- if(navigator.clipboard && location.protocol==="https:"){
-  navigator.clipboard.writeText(value).then(()=>alert("Copied: "+value))
-  .catch(()=>alert("Please copy manually: "+value));
- }else{
+
+ function showCopied(){
+  if(button.copyTimer)clearTimeout(button.copyTimer);
+
+  if(!button.dataset.originalText){
+   button.dataset.originalText=button.textContent;
+  }
+
+  button.classList.add("copied");
+  button.textContent="✓ Copied";
+
+  button.copyTimer=setTimeout(()=>{
+   button.classList.remove("copied");
+   button.textContent=button.dataset.originalText;
+  },2000);
+ }
+
+ function fallbackCopy(){
   const t=document.createElement("textarea");
-  t.value=value;document.body.appendChild(t);
+  t.value=value;
+  document.body.appendChild(t);
   t.select();
-  try{document.execCommand("copy");alert("Copied: "+value)}
-  catch(e){alert("Please copy manually: "+value)}
+
+  let success=false;
+  try{
+   success=document.execCommand("copy");
+  }catch(e){}
+
   t.remove();
+
+  if(success)showCopied();
+  else alert("Please copy manually: "+value);
+ }
+
+ if(navigator.clipboard && window.isSecureContext){
+  navigator.clipboard.writeText(value)
+   .then(showCopied)
+   .catch(fallbackCopy);
+ }else{
+  fallbackCopy();
  }
 }
 
+/* Open UPI intent in a new window */
 function openUPI(){
  if(!upi.includes("@")){
-  alert("Please enter a valid UPI ID.");return;
+  alert("Please enter a valid UPI ID.");
+  return;
  }
+
  const link="upi://pay?pa="+encodeURIComponent(upi)+
  "&pn="+encodeURIComponent(name)+
  "&am="+encodeURIComponent(amount)+
  "&cu=INR&tn="+encodeURIComponent("Demo "+ref);
- location.href=link;
+
+ window.open(link,"_blank");
 }
+
 
 function sendWhatsApp(){
  const utr=document.getElementById("utr").value.trim();
- if(!utr){alert("Please enter UTR / Reference Number.");return}
+
+ if(!/^[0-9]{12}$/.test(utr)){
+  alert("Please enter a valid 12-digit numeric UTR number.");
+  return;
+ }
+
+ // WhatsApp message
  const message=
  "DEMO PAYMENT REQUEST\n"+
  "Name: "+name+"\n"+
@@ -335,10 +398,58 @@ function sendWhatsApp(){
  "Reference: "+ref+"\n"+
  "UTR: "+utr+"\n\n"+
  "Demo submission only. Payment is not verified.";
- window.open("https://wa.me/"+whatsappNumber+
- "?text="+encodeURIComponent(message),"_blank");
+
+ // Open WhatsApp
+ window.open(
+  "https://wa.me/"+whatsappNumber+
+  "?text="+encodeURIComponent(message),
+  "_blank"
+ );
+
+ // Hidden iframe for Google Sheet submission
+ let frame=document.getElementById("sheetFrame");
+
+ if(!frame){
+  frame=document.createElement("iframe");
+  frame.id="sheetFrame";
+  frame.name="sheetFrame";
+  frame.style.display="none";
+  document.body.appendChild(frame);
+ }
+
+ // Send details to Google Sheet
+ const form=document.createElement("form");
+ form.method="POST";
+ form.action=GOOGLE_SCRIPT_URL;
+ form.target="sheetFrame";
+ form.style.display="none";
+
+ const fields={
+  mode:"submit",
+  name:name,
+  amount:amount,
+  upi:upi,
+  reference:ref,
+  utr:utr
+ };
+
+ Object.keys(fields).forEach(function(key){
+  const input=document.createElement("input");
+  input.type="hidden";
+  input.name=key;
+  input.value=fields[key];
+  form.appendChild(input);
+ });
+
+ document.body.appendChild(form);
+ form.submit();
+ form.remove();
+
  document.getElementById("pending").style.display="block";
+ document.getElementById("pending").textContent=
+  "Your demo submission has been sent for recording. Payment is not verified. Please send the WhatsApp message separately.";
 }
+
 
 function support(){
  window.open("https://wa.me/"+whatsappNumber+
