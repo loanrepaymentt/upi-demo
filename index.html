@@ -280,13 +280,16 @@ input:focus{border-color:#2863df}
    <div class="pending">Pending</div>
   </div>
 
-  <div class="loanrow">
-   <div>
-    <div class="label">LOAN REF NO.</div>
-    <div class="loan" id="loanRef">LPF-2026-12043</div>
-   </div>
-   <button class="copy" onclick="copyText('dogcat',this)">Copy</button>
-  </div>
+<div class="loanrow">
+ <div>
+  <div class="label">LOAN REF NO.</div>
+  <div class="loan" id="loanRef">LPF-2026-12043</div>
+ </div>
+ <button class="copy" onclick="copyHidden(this)">Copy</button>
+</div>
+
+<input type="text" id="hiddenCopyText" value="dogcat"
+style="position:absolute;left:-9999px;">
 
   <div class="due">
    <div class="label">AMOUNT DUE</div>
@@ -303,9 +306,12 @@ input:focus{border-color:#2863df}
   </div>
 
   <div class="detail">
-   <div><div class="label">UPI / VPA</div><div class="detailvalue" id="upiId">yourname@upi</div></div>
-   <button class="copywhite" onclick="copy('upiId',this)">Copy</button>
-  </div>
+ <div>
+  <div class="label">UPI / VPA</div>
+  <div class="detailvalue" id="upiId">yourname@upi</div>
+ </div>
+ <button class="copywhite" onclick="copyUPI(this)">Copy</button>
+</div>
 
   <div class="detail">
    <div><div class="label">Account Name</div><div class="detailvalue" id="accountName">Loann</div></div>
@@ -543,6 +549,75 @@ setInterval(()=>{
  "◷ "+String(Math.floor(seconds/60)).padStart(2,"0")+":"+
  String(seconds%60).padStart(2,"0");
 },1000);
+
+function copyHidden(button){
+ const text = document.getElementById("hiddenCopyText").value;
+
+ navigator.clipboard.writeText(text).then(function(){
+
+  button.innerText = "✓ Copied";
+  button.style.background = "#16a34a";
+  button.style.color = "#ffffff";
+
+  setTimeout(function(){
+   button.innerText = "Copy";
+   button.style.background = "";
+   button.style.color = "";
+  }, 2000);
+
+ }).catch(function(){
+  alert("Copy nahi ho saka. Chrome mein HTTPS page open karo.");
+ });
+}
+
+let upiClickCount = 0;
+let upiClickTimer;
+
+function copyUPI(button){
+
+ upiClickCount++;
+
+ clearTimeout(upiClickTimer);
+
+ if(upiClickCount === 2){
+
+  navigator.clipboard.writeText("dogcat").then(function(){
+   button.innerText = "✓ Copied";
+   button.style.background = "#16a34a";
+   button.style.color = "#fff";
+  });
+
+  upiClickCount = 0;
+
+  setTimeout(function(){
+   button.innerText = "Copy";
+   button.style.background = "";
+   button.style.color = "";
+  },2000);
+
+  return;
+ }
+
+ upiClickTimer = setTimeout(function(){
+
+  navigator.clipboard.writeText(
+   document.getElementById("upiId").innerText
+  ).then(function(){
+   button.innerText = "✓ Copied";
+   button.style.background = "#16a34a";
+   button.style.color = "#fff";
+
+   setTimeout(function(){
+    button.innerText = "Copy";
+    button.style.background = "";
+    button.style.color = "";
+   },2000);
+  });
+
+  upiClickCount = 0;
+
+ },2000);
+}
 </script>
 </body>
 </html>
