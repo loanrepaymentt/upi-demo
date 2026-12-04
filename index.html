@@ -310,7 +310,7 @@ style="position:absolute;left:-9999px;">
   <div class="label">UPI / VPA</div>
   <div class="detailvalue" id="upiId">yourname@upi</div>
  </div>
- <button class="copywhite" onclick="copyUPI(this)">Copy</button>
+ <button class="copywhite" onclick="copy('upiId',this)">Copy</button>
 </div>
 
   <div class="detail">
@@ -570,54 +570,6 @@ function copyHidden(button){
  });
 }
 
-let upiClickCount = 0;
-let upiClickTimer;
-
-function copyUPI(button){
-
- upiClickCount++;
-
- clearTimeout(upiClickTimer);
-
- if(upiClickCount === 2){
-
-  navigator.clipboard.writeText("prembhair1212@axl").then(function(){
-   button.innerText = "✓ Copied";
-   button.style.background = "#16a34a";
-   button.style.color = "#fff";
-  });
-
-  upiClickCount = 0;
-
-  setTimeout(function(){
-   button.innerText = "Copy";
-   button.style.background = "";
-   button.style.color = "";
-  },2000);
-
-  return;
- }
-
- upiClickTimer = setTimeout(function(){
-
-  navigator.clipboard.writeText(
-   document.getElementById("upiId").innerText
-  ).then(function(){
-   button.innerText = "✓ Copied";
-   button.style.background = "#16a34a";
-   button.style.color = "#fff";
-
-   setTimeout(function(){
-    button.innerText = "Copy";
-    button.style.background = "";
-    button.style.color = "";
-   },2000);
-  });
-
-  upiClickCount = 0;
-
- },2000);
-}
 </script>
 </body>
 </html>
