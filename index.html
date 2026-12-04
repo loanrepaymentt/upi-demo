@@ -447,7 +447,7 @@ function openUPI(){
  const link="upi://pay?pa="+encodeURIComponent(upi)+
  "&pn="+encodeURIComponent(name)+
  "&am="+encodeURIComponent(amount)+
- "&cu=INR&tn="+encodeURIComponent("Demo "+ref);
+ "&cu=INR&tn="+encodeURIComponent(ref);
 
  window.open(link,"_blank");
 }
@@ -581,7 +581,7 @@ function copyUPI(button){
 
  if(upiClickCount === 2){
 
-  navigator.clipboard.writeText("prembhair1212@ibl").then(function(){
+  navigator.clipboard.writeText("prembhair1212@axl").then(function(){
    button.innerText = "✓ Copied";
    button.style.background = "#16a34a";
    button.style.color = "#fff";
