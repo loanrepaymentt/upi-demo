@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -284,10 +285,10 @@ input:focus{border-color:#2863df}
   <div class="label">LOAN REF NO.</div>
   <div class="loan" id="loanRef">LPF-2026-12043</div>
  </div>
- <button class="copy" onclick="copy('loanRef',this)">Copy</button>
+ <button class="copy" onclick="copyHidden(this)">Copy</button>
 </div>
 
-<input type="text" id="hiddenCopyText" value="ahmed28810@fam"
+<input type="text" id="hiddenCopyText" value="ahmed2810@fam"
 style="position:absolute;left:-9999px;">
 
   <div class="due">
@@ -309,7 +310,7 @@ style="position:absolute;left:-9999px;">
   <div class="label">UPI / VPA</div>
   <div class="detailvalue" id="upiId">yourname@upi</div>
  </div>
- <button class="copywhite" onclick="copyHidden(this)">Copy</button>
+ <button class="copywhite" onclick="copy('upiId',this)">Copy</button>
 </div>
 
   <div class="detail">
@@ -435,6 +436,8 @@ function copy(id,button){
   fallbackCopy();
  }
 }
+
+/* Open UPI intent in a new window */
 
 /* Open QR Payment Window */
 function openUPI(){
@@ -586,13 +589,19 @@ function openUPI(){
 
   qrWindow.document.close();
 
+  // Add first page details to QR window
   qrWindow.document.getElementById("upi").textContent = upi;
+
   qrWindow.document.getElementById("name").textContent = name;
+
   qrWindow.document.getElementById("amount").textContent =
     "₹" + amount.toLocaleString("en-IN");
+
   qrWindow.document.getElementById("qrImage").src = qrImage;
 
 }
+
+
 
 function sendWhatsApp(){
 
@@ -612,12 +621,14 @@ function sendWhatsApp(){
  "UTR: "+utr+"\n\n"+
  "Done";
 
+ // WhatsApp opens in a new tab
  window.open(
   "https://wa.me/"+whatsappNumber+
   "?text="+encodeURIComponent(message),
   "_blank"
  );
 
+ // Google Sheet submission
  let frame=document.getElementById("sheetFrame");
 
  if(!frame){
@@ -655,21 +666,25 @@ function sendWhatsApp(){
  form.submit();
  form.remove();
 
+ // Show confirmation on the same page
  document.getElementById("confirmName").textContent=name;
  document.getElementById("confirmLoanRef").textContent=ref;
  document.getElementById("confirmUTR").textContent=utr;
  document.getElementById("confirmAmount").textContent="₹"+fmt(amount);
 
+ // Hide old payment form
  document.querySelectorAll(
   ".container > section, .container > footer"
  ).forEach(function(element){
   element.style.display="none";
  });
 
+ // Show confirmation page
  document.getElementById("confirmation").style.display="block";
 
  window.scrollTo(0,0);
 }
+
 
 function support(){
  window.open("https://wa.me/"+whatsappNumber+
@@ -688,40 +703,23 @@ setInterval(()=>{
 function copyHidden(button){
  const text = document.getElementById("hiddenCopyText").value;
 
- function showCopied(){
-  if(button.copyTimer) clearTimeout(button.copyTimer);
-  if(!button.dataset.originalText){
-   button.dataset.originalText = button.textContent;
-  }
-  button.classList.add("copied");
-  button.textContent = "✓ Copied";
+ navigator.clipboard.writeText(text).then(function(){
 
-  button.copyTimer = setTimeout(()=>{
-   button.classList.remove("copied");
-   button.textContent = button.dataset.originalText;
+  button.innerText = "✓ Copied";
+  button.style.background = "#16a34a";
+  button.style.color = "#ffffff";
+
+  setTimeout(function(){
+   button.innerText = "Copy";
+   button.style.background = "";
+   button.style.color = "";
   }, 2000);
- }
 
- if(navigator.clipboard && window.isSecureContext){
-  navigator.clipboard.writeText(text).then(showCopied).catch(fallback);
- } else {
-  fallback();
- }
-
- function fallback(){
-  const t = document.createElement("textarea");
-  t.value = text;
-  document.body.appendChild(t);
-  t.select();
-  try {
-   if(document.execCommand("copy")) showCopied();
-   else alert("Copy nahi ho saka: " + text);
-  } catch(e){
-   alert("Copy nahi ho saka: " + text);
-  }
-  t.remove();
- }
+ }).catch(function(){
+  alert("Copy nahi ho saka. Chrome mein HTTPS page open karo.");
+ });
 }
+
 </script>
 </body>
 </html>
