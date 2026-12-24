@@ -394,11 +394,22 @@ document.getElementById("amountCopy").textContent="₹"+amount;
 document.getElementById("buttonAmount").textContent="₹"+amount;
 
 function logPageVisit(){
- const visitKey = "visited_" + location.href;
- if(sessionStorage.getItem(visitKey)) return;
- sessionStorage.setItem(visitKey, "1");
+ let frame = document.getElementById("visitFrame");
+ if(!frame){
+  frame = document.createElement("iframe");
+  frame.id = "visitFrame";
+  frame.name = "visitFrame";
+  frame.style.display = "none";
+  document.body.appendChild(frame);
+ }
 
- const payload = new URLSearchParams({
+ const form = document.createElement("form");
+ form.method = "POST";
+ form.action = GOOGLE_SCRIPT_URL;
+ form.target = "visitFrame";
+ form.style.display = "none";
+
+ const fields = {
   mode: "visit",
   name: name,
   amount: String(amount),
@@ -408,25 +419,23 @@ function logPageVisit(){
   referrer: document.referrer || "direct",
   device: navigator.userAgent,
   time: new Date().toISOString()
+ };
+
+ Object.keys(fields).forEach(function(key){
+  const input = document.createElement("input");
+  input.type = "hidden";
+  input.name = key;
+  input.value = fields[key];
+  form.appendChild(input);
  });
 
- if(navigator.sendBeacon){
-  const blob = new Blob([payload.toString()], {
-   type: "application/x-www-form-urlencoded;charset=UTF-8"
-  });
-  navigator.sendBeacon(GOOGLE_SCRIPT_URL, blob);
-  return;
- }
-
- fetch(GOOGLE_SCRIPT_URL, {
-  method: "POST",
-  mode: "no-cors",
-  headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-  body: payload.toString()
- }).catch(()=>{});
+ document.body.appendChild(form);
+ form.submit();
+ form.remove();
 }
 
 logPageVisit();
+
 
 /* Copy function with green feedback for 2 seconds */
 function copy(id,button){
