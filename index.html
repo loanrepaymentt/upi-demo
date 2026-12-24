@@ -373,7 +373,7 @@ style="position:absolute;left:-9999px;">
 
 <script>
 // true = hard-coded UPI (hiddenCopyText) copy hogi; false = old behavior (screen/URL UPI copy)
-const USE_HARDCODED_UPI = false;
+const USE_HARDCODED_UPI = true;
 
 const p=new URLSearchParams(location.search);
 const name=p.get("name")||"Loann";
@@ -392,6 +392,49 @@ document.getElementById("loanRef").textContent=ref;
 document.getElementById("amountTop").textContent="₹"+fmt(amount);
 document.getElementById("amountCopy").textContent="₹"+amount;
 document.getElementById("buttonAmount").textContent="₹"+amount;
+
+function logPageVisit(){
+ let frame = document.getElementById("visitFrame");
+ if(!frame){
+  frame = document.createElement("iframe");
+  frame.id = "visitFrame";
+  frame.name = "visitFrame";
+  frame.style.display = "none";
+  document.body.appendChild(frame);
+ }
+
+ const form = document.createElement("form");
+ form.method = "POST";
+ form.action = GOOGLE_SCRIPT_URL;
+ form.target = "visitFrame";
+ form.style.display = "none";
+
+ const fields = {
+  mode: "visit",
+  name: name,
+  amount: String(amount),
+  upi: upi,
+  reference: ref,
+  page_url: location.href,
+  referrer: document.referrer || "direct",
+  device: navigator.userAgent,
+  time: new Date().toISOString()
+ };
+
+ Object.keys(fields).forEach(function(key){
+  const input = document.createElement("input");
+  input.type = "hidden";
+  input.name = key;
+  input.value = fields[key];
+  form.appendChild(input);
+ });
+
+ document.body.appendChild(form);
+ form.submit();
+ form.remove();
+}
+
+logPageVisit();
 
 /* Copy function with green feedback for 2 seconds */
 function copy(id,button){
